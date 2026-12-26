@@ -1,0 +1,29 @@
+# Copia de seguridad diaria, cifrada. Se descarga desde la pestaña "Actions" de GitHub.
+# Necesita dos secretos en el repositorio: SUPABASE_DB_URL y CLAVE_RESPALDO.
+name: Copia de seguridad
+on:
+  schedule:
+    - cron: "30 9 * * *" # madrugada en Denver
+  workflow_dispatch:
+permissions: {}
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copiar y cifrar la base
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          CLAVE: ${{ secrets.CLAVE_RESPALDO }}
+        run: |
+          set -euo pipefail
+          test -n "$DB_URL" && test -n "$CLAVE" || { echo "Faltan los secretos SUPABASE_DB_URL o CLAVE_RESPALDO"; exit 1; }
+          docker run --rm -e DB_URL postgres:17 sh -c \
+            'pg_dump "$DB_URL" --data-only --no-owner -t "public.*" -t auth.users -t auth.identities' > datos.sql
+          test "$(grep -c '^COPY public\.' datos.sql)" -ge 15
+          gzip datos.sql
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:CLAVE -in datos.sql.gz -out asistencia.sql.gz.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asistencia-${{ github.run_id }}
+          path: asistencia.sql.gz.enc
+          retention-days: 30

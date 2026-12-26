@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+
+/* Verde abeto = entrada. Dorado álamo = salida. El mismo código en toda la app. */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --color-ink: #14282a;
+  --color-soft: #4d6264;
+  --color-line: #cfd9d8;
+  --color-mist: #eff4f3;
+  --color-spruce: #0b5b45;
+  --color-spruce-deep: #083e30;
+  --color-aspen: #f4bc33;
+  --color-alert: #a8221a;
+  --color-alert-bg: #fcebe9;
+}
+body { color: var(--color-ink); background: #fff; font-family: var(--font-sans); }
+button, select, summary, label:has(input[type="checkbox"]) { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #1c6fd1; outline-offset: 2px; }
+input, select, textarea {
+  border: 1.5px solid #7f9493; border-radius: 6px; padding: .5rem .65rem; background: #fff; width: 100%; min-height: 2.75rem;
+}
+input[type="checkbox"] { width: 1.25rem; min-height: 1.25rem; height: 1.25rem; accent-color: var(--color-spruce); padding: 0; flex: none; }
+input:disabled { background: var(--color-mist); color: var(--color-soft); }
+dialog::backdrop { background: rgb(8 40 34 / .55); }
+table { font-variant-numeric: tabular-nums; }
+
+/* La hora "sellada" al confirmar un fichaje. */
+@keyframes stamp { from { transform: scale(1.35) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.stamp { animation: stamp .22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } }
+
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: fixed; inset: 0; margin: 0; }
+}
